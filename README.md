@@ -1,4 +1,10 @@
-# 🎓 EduTrack — Student Management System
+<div align="center">
+  <h1 style="font-size: 42px; font-weight: 900;">
+  🎓 EduTrack -  Student Management System
+</h1>
+
+</div>
+
 
 <p align="center">
   <img src="https://img.shields.io/badge/Project-EduTrack-8A63D2?style=for-the-badge" />
@@ -12,189 +18,171 @@
   A web-based platform designed to simplify student, teacher, and administrative management.
 </p>
 
----
 
-## 📌 About The Project
+## 💜 About The Project
 
-**EduTrack** is a Student Management System developed to make academic management easier, organized, and more accessible.
+Education management shouldn't be complicated.
 
-The platform aims to provide separate dashboards for Admins, Teachers, and Students, bringing essential academic activities together in one place.
+**EduTrack** is a modern Student Management System designed to bring students, teachers, and administrators together through one centralized digital platform.
 
-### 🎯 Project Objectives
-
-- Simplify student information management.
-- Organize courses and academic records.
-- Monitor student attendance and performance.
-- Manage assignments and marks.
-- Provide role-based dashboards for different users.
+It aims to simplify everyday academic operations by connecting student records, courses, attendance, assignments, and academic performance in one organized environment.
 
 ---
 
-## 🛠️ Tech Stack
+## ✨ What Makes EduTrack Special?
 
-| Technology | Purpose |
-|:--|:--|
-| React.js | Frontend development |
-| Vite | Frontend build tool |
-| JavaScript | Application logic |
-| CSS | UI styling |
-| Node.js | Backend runtime |
-| Express.js | Backend framework |
-| PostgreSQL | Database |
+<table>
+<tr>
+<td width="50%" valign="top">
 
----
+### 🎯 Centralized Management
 
-## 📂 Project Structure
+Organize essential academic information in one place and make everyday management simpler.
 
-```text
-EduTrack/
-│
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── assets/
-│       ├── components/
-│       ├── pages/
-│       ├── App.jsx
-│       ├── App.css
-│       └── main.jsx
-│
-├── backend/
-│
-└── README.md
-```
+</td>
+<td width="50%" valign="top">
 
----
+### 👥 Role-Based Experience
 
-## 🚀 Getting Started
+Dedicated dashboards designed around the needs of Admins, Teachers, and Students.
 
-### Prerequisites
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-Make sure you have installed:
+### 📊 Performance Insights
 
-- Node.js
-- npm
-- Git
-- PostgreSQL
+Keep track of attendance, marks, grades, and academic progress.
 
-### 1. Clone the Repository
+</td>
+<td width="50%" valign="top">
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
+### 📚 Connected Academics
 
-### 2. Open the Project
+Bring courses, classes, assignments, and student records together.
 
-```bash
-cd EduTrack
-```
+</td>
+</tr>
+</table>
 
-### 3. Install Frontend Dependencies
+## 🧩 Explore The Platform
 
-```bash
-cd frontend
-npm install
-```
+<table>
+  <div align="center">
+<tr>
+<td align="center" width="33%">
 
-### 4. Start Development Server
+### 👨‍💼
 
-```bash
-npm run dev
-```
+**ADMIN**
 
-Open the application at:
+*Control. Organize. Oversee.*
 
-`http://localhost:5173/`
+</td>
+<td align="center" width="33%">
 
----
+### 👩‍🏫
 
-## 📊 Development Progress
+**TEACHER**
 
-*Project development is being tracked phase by phase.*
+*Teach. Track. Manage.*
 
-### Week 1 — Planning & Research
+</td>
+<td align="center" width="33%">
 
-- [x] Project idea and objectives
-- [x] Requirement analysis
-- [x] Initial project planning
+### 🎓
 
-### Week 2 — UI/UX Planning
+**STUDENT**
 
-- [x] Login page wireframe
-- [x] Admin dashboard wireframe
-- [x] Teacher dashboard wireframe
-- [x] Student dashboard wireframe
-- [x] Shared screen wireframes
-- [x] Workflow diagrams
-- [x] Database ER diagram
+*Learn. Explore. Progress.*
 
-### Week 3 — Frontend Development
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-- [x] Frontend and backend folders
-- [x] React + Vite setup
-- [x] Initial folder structure
-- [x] Login page UI
-- [ ] Common Navbar and Sidebar
-- [ ] Admin Dashboard UI
-- [ ] Teacher Dashboard UI
-- [ ] Student Dashboard UI
-- [ ] Responsive layout
-- [ ] Express server setup
-- [ ] API health endpoint
-- [ ] PostgreSQL connection
-- [ ] Initial database schema
+- Manage users
+- Organize courses
+- Monitor academic records
+- Access reports
+
+</td>
+<td valign="top">
+
+- View assigned classes
+- Record attendance
+- Manage assignments
+- Update marks
+
+</td>
+<td valign="top">
+
+- Access profile
+- View courses
+- Track attendance
+- Check marks and grades
+
+</td>
+</tr>
+</table>
+</td>
+</div>
 
 ---
 
-## 🗺️ Upcoming Development Roadmap
+## ⚡ Core Modules
 
-| Phase | Focus | Status |
-|:--|:--|:--|
-| Week 1 | Planning & Research | Completed |
-| Week 2 | UI/UX & Database Design | Completed |
-| Week 3 | Frontend Foundation | In Progress |
-| Week 4 | Authentication & Role Access | Upcoming |
-| Week 5+ | Academic Modules & Integration | Upcoming |
+| Module | Description |
+|:---|:---|
+| 🔐 Authentication | User login and role-based access |
+| 👤 User Management | Student and teacher information |
+| 📖 Course Management | Course and class organization |
+| 📅 Attendance Management | Attendance records and tracking |
+| 📝 Assignment Management | Assignment creation and tracking |
+| 📈 Marks & Grades | Academic performance records |
+| 📊 Reports & Analytics | Academic overviews and insights |
 
----
+## 🔄 How It Connects
 
-## 👥 User Roles
+<div align="center">
 
-| Role | Responsibilities |
-|:--|:--|
-| Admin | Manage users, courses, and academic records |
-| Teacher | Manage assigned classes and academic activities |
-| Student | View profile, courses, attendance, assignments, and marks |
+**EDUTRACK — CENTRALIZED ACADEMIC PLATFORM**
 
----
+⬇️
 
-## 🔮 Future Enhancements
+<table>
+<tr>
+<td align="center"><b>👨‍💼 ADMIN</b></td>
+<td align="center"><b>👩‍🏫 TEACHER</b></td>
+<td align="center"><b>🎓 STUDENT</b></td>
+</tr>
+<tr>
+<td align="center">Management</td>
+<td align="center">Academic Activities</td>
+<td align="center">Learning & Progress</td>
+</tr>
+</table>
 
-- Secure authentication and role-based access.
-- Attendance management.
-- Assignment tracking.
-- Marks and performance management.
-- Academic reports.
-- Improved dashboard analytics.
+⬇️
 
----
+**📚 CONNECTED ACADEMIC INFORMATION**
 
-## 📌 Project Information
+</div>
 
-| Detail | Information |
-|:--|:--|
-| Project Name | EduTrack |
-| Program | AETHER Cohort 03 |
-| Development Type | Full Stack Web Application |
-| Frontend | React + Vite |
-| Backend | Node.js + Express |
+## 🛠️ Technology Stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=react,vite,js,css,nodejs,express,postgres" />
+
+</div>
+
+| Layer | Technologies |
+|:---|:---|
+| Frontend | React.js, Vite, JavaScript, CSS |
+| Backend | Node.js, Express.js |
 | Database | PostgreSQL |
-| Current Status | In Development |
 
----
 
-<p align="center">
-  <b>EduTrack — Making Academic Management Simpler.</b>
-  <br/>
-  <sub>Built with 💜 as part of AETHER Cohort 03</sub>
-</p>
+
