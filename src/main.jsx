@@ -1,6 +1,5 @@
 
-import { StrictMode } from 'react'
-import { useEffect, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -32,7 +31,7 @@ import StudentAttendance from './Pages/StudentAttendance.jsx'
 import './index.css'
 import 'bootstrap/dist/css/bootstrap.min.css'
 
-
+const API_URL = 'https://aether-edutrack-jasmine.onrender.com'
 
 // BACKEND VERIFIED PROTECTED ROUTE
 function ProtectedRoute({ children, allowedRole }) {
@@ -57,7 +56,7 @@ function ProtectedRoute({ children, allowedRole }) {
         JSON.parse(storedUser)
 
         const response = await fetch(
-          'http://localhost:5000/api/auth/profile',
+          `${API_URL}/api/auth/profile`,
           {
             method: 'GET',
             headers: {
@@ -76,7 +75,7 @@ function ProtectedRoute({ children, allowedRole }) {
           return
         }
 
-        if (data.user.role !== allowedRole) {
+        if (data.user.role.toLowerCase() !== allowedRole.toLowerCase()) {
           if (!cancelled) setStatus('redirect')
           return
         }
@@ -121,7 +120,6 @@ function ProtectedRoute({ children, allowedRole }) {
   return children
 }
 
-
 // ROLE BASED ROUTE HELPER
 function RoleRoute({ children, role }) {
   return (
@@ -131,187 +129,46 @@ function RoleRoute({ children, role }) {
   )
 }
 
-
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-
-        {/* LOGIN */}
         <Route path="/login" element={<App />} />
 
-
         {/* ADMIN ROUTES */}
-        <Route path="/" element={
-          <RoleRoute role="Admin">
-            <DashboardPreview />
-          </RoleRoute>
-        } />
-
-        <Route path="/admin-dashboard" element={
-          <RoleRoute role="Admin">
-            <DashboardPreview />
-          </RoleRoute>
-        } />
-
-        <Route path="/performance-report" element={
-          <RoleRoute role="Admin">
-            <PerformanceReport />
-          </RoleRoute>
-        } />
-
-        <Route path="/students" element={
-          <RoleRoute role="Admin">
-            <Students role="Admin" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teachers" element={
-          <RoleRoute role="Admin">
-            <Teachers />
-          </RoleRoute>
-        } />
-
-        <Route path="/courses" element={
-          <RoleRoute role="Admin">
-            <Courses />
-          </RoleRoute>
-        } />
-
-        <Route path="/attendance" element={
-          <RoleRoute role="Admin">
-            <Attendance role="Admin" />
-          </RoleRoute>
-        } />
-
-        <Route path="/assignments" element={
-          <RoleRoute role="Admin">
-            <Assignments role="Admin" />
-          </RoleRoute>
-        } />
-
-        <Route path="/marks" element={
-          <RoleRoute role="Admin">
-            <Marks role="Admin" />
-          </RoleRoute>
-        } />
-
-        <Route path="/reports" element={
-          <RoleRoute role="Admin">
-            <Reports />
-          </RoleRoute>
-        } />
-
-        <Route path="/admin/settings" element={
-          <RoleRoute role="Admin">
-            <Settings role="Admin" />
-          </RoleRoute>
-        } />
-
+        <Route path="/" element={<RoleRoute role="Admin"><DashboardPreview /></RoleRoute>} />
+        <Route path="/admin-dashboard" element={<RoleRoute role="Admin"><DashboardPreview /></RoleRoute>} />
+        <Route path="/performance-report" element={<RoleRoute role="Admin"><PerformanceReport /></RoleRoute>} />
+        <Route path="/students" element={<RoleRoute role="Admin"><Students role="Admin" /></RoleRoute>} />
+        <Route path="/teachers" element={<RoleRoute role="Admin"><Teachers /></RoleRoute>} />
+        <Route path="/courses" element={<RoleRoute role="Admin"><Courses /></RoleRoute>} />
+        <Route path="/attendance" element={<RoleRoute role="Admin"><Attendance role="Admin" /></RoleRoute>} />
+        <Route path="/assignments" element={<RoleRoute role="Admin"><Assignments role="Admin" /></RoleRoute>} />
+        <Route path="/marks" element={<RoleRoute role="Admin"><Marks role="Admin" /></RoleRoute>} />
+        <Route path="/reports" element={<RoleRoute role="Admin"><Reports /></RoleRoute>} />
+        <Route path="/admin/settings" element={<RoleRoute role="Admin"><Settings role="Admin" /></RoleRoute>} />
 
         {/* TEACHER ROUTES */}
-        <Route path="/teacher-dashboard" element={
-          <RoleRoute role="Teacher">
-            <TeacherDashboardPreview />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/students" element={
-          <RoleRoute role="Teacher">
-            <Students role="Teacher" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/attendance" element={
-          <RoleRoute role="Teacher">
-            <Attendance role="Teacher" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/classes" element={
-          <RoleRoute role="Teacher">
-            <MyClasses role="Teacher" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/assignments" element={
-          <RoleRoute role="Teacher">
-            <Assignments role="Teacher" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/marks" element={
-          <RoleRoute role="Teacher">
-            <Marks role="Teacher" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/notifications" element={
-          <RoleRoute role="Teacher">
-            <Notifications role="Teacher" />
-          </RoleRoute>
-        } />
-
-        <Route path="/teacher/settings" element={
-          <RoleRoute role="Teacher">
-            <Settings role="Teacher" />
-          </RoleRoute>
-        } />
-
+        <Route path="/teacher-dashboard" element={<RoleRoute role="Teacher"><TeacherDashboardPreview /></RoleRoute>} />
+        <Route path="/teacher/students" element={<RoleRoute role="Teacher"><Students role="Teacher" /></RoleRoute>} />
+        <Route path="/teacher/attendance" element={<RoleRoute role="Teacher"><Attendance role="Teacher" /></RoleRoute>} />
+        <Route path="/teacher/classes" element={<RoleRoute role="Teacher"><MyClasses role="Teacher" /></RoleRoute>} />
+        <Route path="/teacher/assignments" element={<RoleRoute role="Teacher"><Assignments role="Teacher" /></RoleRoute>} />
+        <Route path="/teacher/marks" element={<RoleRoute role="Teacher"><Marks role="Teacher" /></RoleRoute>} />
+        <Route path="/teacher/notifications" element={<RoleRoute role="Teacher"><Notifications role="Teacher" /></RoleRoute>} />
+        <Route path="/teacher/settings" element={<RoleRoute role="Teacher"><Settings role="Teacher" /></RoleRoute>} />
 
         {/* STUDENT ROUTES */}
-        <Route path="/student-dashboard" element={
-          <RoleRoute role="Student">
-            <StudentDashboardPreview />
-          </RoleRoute>
-        } />
+        <Route path="/student-dashboard" element={<RoleRoute role="Student"><StudentDashboardPreview /></RoleRoute>} />
+        <Route path="/student/profile" element={<RoleRoute role="Student"><StudentProfile /></RoleRoute>} />
+        <Route path="/student/attendance" element={<RoleRoute role="Student"><StudentAttendance /></RoleRoute>} />
+        <Route path="/student/classes" element={<RoleRoute role="Student"><MyClasses role="Student" /></RoleRoute>} />
+        <Route path="/student/assignments" element={<RoleRoute role="Student"><Assignments role="Student" /></RoleRoute>} />
+        <Route path="/student/marks" element={<RoleRoute role="Student"><Marks role="Student" /></RoleRoute>} />
+        <Route path="/student/notifications" element={<RoleRoute role="Student"><Notifications role="Student" /></RoleRoute>} />
+        <Route path="/student/settings" element={<RoleRoute role="Student"><Settings role="Student" /></RoleRoute>} />
 
-        <Route path="/student/profile" element={
-          <RoleRoute role="Student">
-            <StudentProfile />
-          </RoleRoute>
-        } />
-
-        <Route path="/student/attendance" element={
-          <RoleRoute role="Student">
-            <StudentAttendance />
-          </RoleRoute>
-        } />
-
-        <Route path="/student/classes" element={
-          <RoleRoute role="Student">
-            <MyClasses role="Student" />
-          </RoleRoute>
-        } />
-
-        <Route path="/student/assignments" element={
-          <RoleRoute role="Student">
-            <Assignments role="Student" />
-          </RoleRoute>
-        } />
-
-        <Route path="/student/marks" element={
-          <RoleRoute role="Student">
-            <Marks role="Student" />
-          </RoleRoute>
-        } />
-
-        <Route path="/student/notifications" element={
-          <RoleRoute role="Student">
-            <Notifications role="Student" />
-          </RoleRoute>
-        } />
-
-        <Route path="/student/settings" element={
-          <RoleRoute role="Student">
-            <Settings role="Student" />
-          </RoleRoute>
-        } />
-
-
-        {/* UNKNOWN ROUTES */}
         <Route path="*" element={<Navigate to="/login" replace />} />
-
       </Routes>
     </BrowserRouter>
   </StrictMode>

@@ -6,9 +6,21 @@ const cors = require('cors')
 
 const app = express()
 
-// Middleware
+// Allowed frontend origins
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://aether-edutrack-26.vercel.app'
+]
+
+// CORS Middleware
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(new Error('Not allowed by CORS'))
+    }
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }))
