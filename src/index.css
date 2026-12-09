@@ -1,0 +1,47 @@
+
+:root {
+  font-family: Arial, 'Segoe UI', sans-serif;
+  color: #29134f;
+  background: #f8f5fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: #f8f5fc;
+}
+
+#root {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-align: left;
+  display: block;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+p {
+  margin: 0;
+}

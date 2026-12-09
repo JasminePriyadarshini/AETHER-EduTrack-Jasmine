@@ -1,0 +1,312 @@
+
+/* =====================================
+   UPCOMING EVENTS CONTAINER
+===================================== */
+
+.upcoming-events {
+  margin-top: 25px;
+  padding: 25px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(220, 195, 255, 0.55),
+    rgba(255, 210, 235, 0.48),
+    rgba(225, 210, 255, 0.58)
+  );
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+
+  box-shadow: 0 8px 28px rgba(115, 65, 170, 0.12);
+
+  transition: all 0.35s ease;
+}
+
+.upcoming-events:hover {
+  box-shadow: 0 12px 32px rgba(150, 80, 190, 0.17);
+}
+
+
+/* =====================================
+   EVENTS HEADER
+===================================== */
+
+.events-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.events-header h2 {
+  color: #230049;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.events-header p {
+  color: #af95ff;
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+
+/* =====================================
+   VIEW CALENDAR BUTTON
+===================================== */
+
+.view-events-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    120deg,
+    #6425eb,
+    #7f63f1,
+    #9333ea
+  );
+
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-events-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(142, 99, 241, 0.3);
+}
+
+
+/* =====================================
+   EVENTS LIST
+===================================== */
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* =====================================
+   INDIVIDUAL EVENT
+===================================== */
+
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 15px;
+
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(10px);
+
+  border: 1px solid rgba(199, 164, 243, 0.55);
+  border-radius: 13px;
+
+  transition: all 0.3s ease;
+  animation: eventReveal 0.6s ease both;
+}
+
+.event-item:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.event-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.event-item:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.event-item:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+.event-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 7px 18px rgba(112, 65, 197, 0.12);
+  border-color: #c7a4f3;
+}
+
+
+/* =====================================
+   EVENT DATE
+===================================== */
+
+.event-date {
+  min-width: 48px;
+  height: 55px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(135deg, #7041c5, #a47ae8);
+  border-radius: 10px;
+  color: white;
+}
+
+.event-date h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.event-date span {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+
+/* =====================================
+   EVENT ICON
+===================================== */
+
+.event-icon {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f1e9ff;
+  border-radius: 11px;
+  font-size: 21px;
+}
+
+
+/* =====================================
+   EVENT DETAILS
+===================================== */
+
+.event-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-details h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #38205c;
+  margin-bottom: 5px;
+}
+
+.event-details p {
+  font-size: 12px;
+  color: #9285a5;
+  margin: 0;
+}
+
+
+/* =====================================
+   EVENT META
+===================================== */
+
+.event-meta {
+  text-align: right;
+  min-width: 95px;
+}
+
+.event-meta p {
+  font-size: 11px;
+  color: #827394;
+  margin: 8px 0 0;
+}
+
+
+/* =====================================
+   EVENT TYPE BADGES
+===================================== */
+
+.event-type {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.event-type.exam {
+  background: #eee5ff;
+  color: #7139c4;
+}
+
+.event-type.deadline {
+  background: #fff0d9;
+  color: #c17b19;
+}
+
+.event-type.meeting {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.event-type.event {
+  background: #fce7f3;
+  color: #be185d;
+}
+
+
+/* =====================================
+   ANIMATION
+===================================== */
+
+@keyframes eventReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 650px) {
+  .events-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .event-item {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .event-meta {
+    width: 100%;
+    text-align: left;
+    padding-left: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-item {
+    animation: none;
+    transition: none;
+  }
+
+  .upcoming-events,
+  .view-events-btn {
+    transition: none;
+  }
+}
