@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import './Pages/App.css'
 
+const API_URL = 'https://aether-edutrack-jasmine.onrender.com'
+
 function App() {
   const navigate = useNavigate()
 
@@ -20,15 +22,12 @@ function App() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          email,
-          password
-        })
+        body: JSON.stringify({ email, password })
       })
 
       const data = await response.json()
@@ -37,16 +36,13 @@ function App() {
         throw new Error(data.message || 'Login failed')
       }
 
-      // Check selected role against database role
       if (data.user.role.toLowerCase() !== role.toLowerCase()) {
         throw new Error('Selected role does not match your account.')
       }
 
-      // Save authentication details
       localStorage.setItem('edutrackToken', data.token)
       localStorage.setItem('edutrackUser', JSON.stringify(data.user))
 
-      // Navigate according to role
       if (role === 'Admin') {
         navigate('/admin-dashboard')
       } else if (role === 'Teacher') {
@@ -56,7 +52,7 @@ function App() {
       }
 
     } catch (err) {
-      setError(err.message)
+      setError(err.message || 'Unable to connect to server.')
     } finally {
       setLoading(false)
     }
@@ -88,8 +84,7 @@ function App() {
               >
                 {item === 'Admin' && '♟'}
                 {item === 'Teacher' && '👨🏻‍🏫'}
-                {item === 'Student' && '🎓'}
-                {' '}{item}
+                {item === 'Student' && '🎓'} {item}
               </button>
             ))}
           </div>
@@ -131,14 +126,11 @@ function App() {
                 <input type="checkbox" defaultChecked />
                 Remember me
               </label>
-
               <a href="#forgot">Forgot Password?</a>
             </div>
 
             {error && (
-              <p className="login-error" role="alert">
-                {error}
-              </p>
+              <p className="login-error" role="alert">{error}</p>
             )}
 
             <button
@@ -150,9 +142,7 @@ function App() {
             </button>
           </form>
 
-          <p className="bottom-text">
-            LEARN. TRACK. ACHIEVE.
-          </p>
+          <p className="bottom-text">LEARN. TRACK. ACHIEVE.</p>
         </section>
 
       </div>
