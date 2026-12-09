@@ -1,16 +1,64 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<div align="center">
+  <h1>🎓 EduTrack - Student Management System</h1>
+  <p><b>A smarter way to manage academic activities.</b></p>
+</div>
 
-Currently, two official plugins are available:
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-EduTrack-8A63D2?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Cohort-AETHER%2003-blueviolet?style=for-the-badge" />
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 💜 About The Project
 
-## React Compiler
+**EduTrack** is a modern Student Management System designed to bring students, teachers, and administrators together through one centralized digital platform.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+It aims to simplify everyday academic operations by connecting student records, courses, attendance, assignments, and academic performance in one organized environment.
 
-## Expanding the ESLint configuration
+## ✨ Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Centralized academic management
+- Role-based Admin, Teacher, and Student dashboards
+- Student and Teacher management
+- Course management
+- Attendance tracking
+- Assignment management
+- Marks and Grades
+- Reports and Analytics
+
+## 🧩 User Roles
+
+| Admin | Teacher | Student |
+|---|---|---|
+| Manage users | View assigned classes | Access profile |
+| Organize courses | Record attendance | View courses |
+| Monitor records | Manage assignments | Track attendance |
+| Access reports | Update marks | Check grades |
+
+## ⚡ Core Modules
+
+| Module | Description |
+|---|---|
+| Authentication | User login and role-based access |
+| User Management | Student and teacher information |
+| Course Management | Course and class organization |
+| Attendance | Attendance records and tracking |
+| Assignments | Assignment creation and tracking |
+| Marks & Grades | Academic performance records |
+| Reports | Academic overviews and insights |
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, JavaScript, CSS |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| API Testing | Postman |
+| Version Control | Git, GitHub |
+
+## 🚀 Project Status
+
+EduTrack is currently under development as part of the AETHER Cohort 03 project.
+
