@@ -1,17 +1,52 @@
 
 const express = require('express')
 const router = express.Router()
+const {
+  getStudentDashboard
+} = require('../controllers/studentDashboardController')
 
-const { login } = require('../controllers/authController')
+const {
+  login,
+  createUser,
+  registerStudent,
+  getMe
+} = require('../controllers/authController')
 
 const {
   verifyToken,
   authorizeRole
 } = require('../middleware/authMiddleware')
 
+// ==========================================
+// LOGIN
+// ==========================================
+
 router.post('/login', login)
 
-// Get logged-in user's profile
+
+// ==========================================
+// PUBLIC STUDENT REGISTRATION
+// ==========================================
+
+router.post('/student-register', registerStudent)
+
+
+// ==========================================
+// ADMIN-ONLY ACCOUNT CREATION
+// ==========================================
+
+router.post(
+  '/register',
+  verifyToken,
+  authorizeRole('Admin'),
+  createUser
+)
+
+
+// ==========================================
+// GET LOGGED-IN USER PROFILE
+// ==========================================
+
 router.get('/profile', verifyToken, (req, res) => {
   res.status(200).json({
     success: true,
@@ -20,7 +55,13 @@ router.get('/profile', verifyToken, (req, res) => {
   })
 })
 
-// Admin-only routers
+router.get('/me', verifyToken, getMe)
+
+
+// ==========================================
+// ROLE-BASED ROUTES
+// ==========================================
+
 router.get(
   '/admin',
   verifyToken,
@@ -33,7 +74,6 @@ router.get(
   }
 )
 
-// Teacher-only route
 router.get(
   '/teacher',
   verifyToken,
@@ -46,7 +86,6 @@ router.get(
   }
 )
 
-// Student-only route
 router.get(
   '/student',
   verifyToken,
@@ -57,6 +96,14 @@ router.get(
       message: 'Welcome Student! Access granted.'
     })
   }
+)
+
+
+router.get(
+  '/student-dashboard',
+  verifyToken,
+  authorizeRole('Student'),
+  getStudentDashboard
 )
 
 module.exports = router

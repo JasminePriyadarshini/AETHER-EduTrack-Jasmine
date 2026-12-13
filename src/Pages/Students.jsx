@@ -6,6 +6,15 @@ import './Students.css'
 
 const API_URL = 'http://localhost:5000/api/students'
 
+const emptyForm = {
+  name: '',
+  email: '',
+  phone: '',
+  semester: 'Semester 1',
+  status: 'Active',
+  date_of_birth: ''
+}
+
 function Students({ role = 'Admin' }) {
   const [students, setStudents] = useState([])
   const [search, setSearch] = useState('')
@@ -20,23 +29,11 @@ function Students({ role = 'Admin' }) {
   const [currentPage, setCurrentPage] = useState(1)
   const studentsPerPage = 5
 
-  const emptyForm = {
-    name: '',
-    email: '',
-    phone: '',
-    semester: 'Semester 1',
-    status: 'Active',
-    date_of_birth: ''
-  }
-
   const [formData, setFormData] = useState(emptyForm)
 
-  // Fetch students from PostgreSQL
+  // FETCH STUDENTS
   const fetchStudents = async () => {
     try {
-      setLoading(true)
-      setError('')
-
       const token = localStorage.getItem('edutrackToken')
 
       const response = await fetch(API_URL, {
@@ -47,30 +44,87 @@ function Students({ role = 'Admin' }) {
 
       const data = await response.json()
 
-      if (!response.ok) {
+      if (!response.ok || data.success === false) {
         throw new Error(data.message || 'Unable to load students')
       }
 
-      setStudents(data.students || [])
+      setStudents(
+        (data.students || []).map(student => ({
+          ...student,
+          id: String(student.id),
+          semester: String(student.semester || 'Semester 1')
+            .startsWith('Semester')
+            ? String(student.semester)
+            : `Semester ${student.semester || 1}`
+        }))
+      )
     } catch (err) {
       setError(err.message || 'Unable to connect to server')
-    } finally {
-      setLoading(false)
     }
   }
 
+  // INITIAL FETCH WITHOUT SYNCHRONOUS EFFECT STATE UPDATES
   useEffect(() => {
-    fetchStudents()
+    let ignore = false
+
+    const loadStudents = async () => {
+      try {
+        const token = localStorage.getItem('edutrackToken')
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
+
+        const data = await response.json()
+
+        if (!response.ok || data.success === false) {
+          throw new Error(data.message || 'Unable to load students')
+        }
+
+        if (!ignore) {
+          setStudents(
+            (data.students || []).map(student => ({
+              ...student,
+              id: String(student.id),
+              semester: String(student.semester || 'Semester 1')
+                .startsWith('Semester')
+                ? String(student.semester)
+                : `Semester ${student.semester || 1}`
+            }))
+          )
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || 'Unable to connect to server')
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadStudents()
+
+    return () => {
+      ignore = true
+    }
   }, [])
 
-  // Search and semester filter
-  const filteredStudents = students.filter((student) => {
-    const matchesSearch =
-      (student.name || '').toLowerCase().includes(search.toLowerCase()) ||
-      (student.email || '').toLowerCase().includes(search.toLowerCase()) ||
-      (student.id || '').toLowerCase().includes(search.toLowerCase())
+  // SEARCH AND SEMESTER FILTER
+  const filteredStudents = students.filter(student => {
+    const searchText = search.toLowerCase()
 
-    const studentSemester = String(student.semester).replace('Semester ', '')
+    const matchesSearch =
+      (student.name || '').toLowerCase().includes(searchText) ||
+      (student.email || '').toLowerCase().includes(searchText) ||
+      String(student.id || '').toLowerCase().includes(searchText)
+
+    const studentSemester = String(student.semester)
+      .replace('Semester ', '')
+
     const selectedSemester = semester.replace('Semester ', '')
 
     const matchesSemester =
@@ -79,55 +133,61 @@ function Students({ role = 'Admin' }) {
     return matchesSearch && matchesSemester
   })
 
-  const totalPages = Math.ceil(filteredStudents.length / studentsPerPage)
+  // PAGINATION
+  const totalPages = Math.ceil(
+    filteredStudents.length / studentsPerPage
+  )
 
   const currentStudents = filteredStudents.slice(
     (currentPage - 1) * studentsPerPage,
     currentPage * studentsPerPage
   )
 
-  // Add Student
+  // ADD STUDENT
   const handleAdd = () => {
-    setFormData(emptyForm)
+    setFormData({ ...emptyForm })
     setModalMode('add')
     setSelectedStudent(null)
+    setError('')
     setShowModal(true)
   }
 
-  // Edit Student
-  const handleEdit = (student) => {
+  // EDIT STUDENT
+  const handleEdit = student => {
     setFormData({
       ...emptyForm,
       ...student,
-      semester: String(student.semester).startsWith('Semester')
-        ? student.semester
-        : `Semester ${student.semester}`
+      semester: String(student.semester || 'Semester 1')
+        .startsWith('Semester')
+        ? String(student.semester)
+        : `Semester ${student.semester || 1}`
     })
 
     setModalMode('edit')
     setSelectedStudent(student)
+    setError('')
     setShowModal(true)
   }
 
-  // View Student
-  const handleView = (student) => {
+  // VIEW STUDENT
+  const handleView = student => {
     setSelectedStudent(student)
     setModalMode('view')
     setShowModal(true)
   }
 
-  // Input changes
-  const handleChange = (e) => {
+  // INPUT CHANGES
+  const handleChange = e => {
     const { name, value } = e.target
 
-    setFormData({
-      ...formData,
+    setFormData(prev => ({
+      ...prev,
       [name]: value
-    })
+    }))
   }
 
-  // Save to PostgreSQL
-  const handleSubmit = async (e) => {
+  // ADD / UPDATE STUDENT
+  const handleSubmit = async e => {
     e.preventDefault()
 
     try {
@@ -135,7 +195,6 @@ function Students({ role = 'Admin' }) {
       setError('')
 
       const token = localStorage.getItem('edutrackToken')
-
       const isAdding = modalMode === 'add'
 
       const url = isAdding
@@ -153,12 +212,12 @@ function Students({ role = 'Admin' }) {
 
       const data = await response.json()
 
-      if (!response.ok) {
+      if (!response.ok || data.success === false) {
         throw new Error(data.message || 'Unable to save student')
       }
 
       setShowModal(false)
-      setFormData(emptyForm)
+      setFormData({ ...emptyForm })
 
       await fetchStudents()
 
@@ -166,10 +225,10 @@ function Students({ role = 'Admin' }) {
         setCurrentPage(1)
 
         window.alert(
-          `Student created successfully!\n\nTemporary Password: ${data.temporaryPassword}\n\nPlease share this password securely with the student.`
+          `Student created successfully!\n\nTemporary Password: ${data.temporaryPassword || 'Check your backend response'}`
         )
       } else {
-        window.alert('Student updated successfully!')
+        window.alert(data.message || 'Student updated successfully!')
       }
 
     } catch (err) {
@@ -183,31 +242,41 @@ function Students({ role = 'Admin' }) {
     <DashboardLayout role={role}>
       <div className="students-page">
 
-        {/* Page Header */}
+        {/* PAGE HEADER */}
         <div className="students-header">
           <div>
-            <p className="students-subtitle">STUDENT MANAGEMENT</p>
+            <p className="students-subtitle">
+              STUDENT MANAGEMENT
+            </p>
+
             <h1>Students</h1>
+
             <p className="students-description">
               Manage and view all registered students in EduTrack.
             </p>
           </div>
 
           {role === 'Admin' && (
-            <button className="add-student-btn" onClick={handleAdd}>
+            <button
+              className="add-student-btn"
+              onClick={handleAdd}
+            >
               + Add Student
             </button>
           )}
         </div>
 
-        {/* Error Message */}
+        {/* ERROR MESSAGE */}
         {error && (
-          <p style={{ color: '#dc3545', marginBottom: '15px' }}>
+          <p style={{
+            color: '#dc3545',
+            marginBottom: '15px'
+          }}>
             {error}
           </p>
         )}
 
-        {/* Summary Cards */}
+        {/* SUMMARY CARDS */}
         <div className="student-summary">
 
           <div className="student-summary-card">
@@ -240,7 +309,7 @@ function Students({ role = 'Admin' }) {
 
         </div>
 
-        {/* Student List */}
+        {/* STUDENT LIST */}
         <div className="student-list-container">
 
           <div className="student-list-heading">
@@ -254,16 +323,17 @@ function Students({ role = 'Admin' }) {
             </span>
           </div>
 
-          {/* Search and Filter */}
+          {/* SEARCH AND FILTER */}
           <div className="student-toolbar">
 
             <div className="student-search">
               <span>⌕</span>
+
               <input
                 type="text"
                 placeholder="Search by name, email or ID..."
                 value={search}
-                onChange={(e) => {
+                onChange={e => {
                   setSearch(e.target.value)
                   setCurrentPage(1)
                 }}
@@ -272,7 +342,7 @@ function Students({ role = 'Admin' }) {
 
             <select
               value={semester}
-              onChange={(e) => {
+              onChange={e => {
                 setSemester(e.target.value)
                 setCurrentPage(1)
               }}
@@ -289,7 +359,7 @@ function Students({ role = 'Admin' }) {
 
           </div>
 
-          {/* Student Table */}
+          {/* STUDENT TABLE */}
           <div className="student-table-wrapper">
             <table className="student-table">
 
@@ -318,8 +388,9 @@ function Students({ role = 'Admin' }) {
                       <td>
                         <div className="student-name-cell">
                           <div className="student-avatar">
-                            {student.name.charAt(0)}
+                            {(student.name || '?').charAt(0)}
                           </div>
+
                           <strong>{student.name}</strong>
                         </div>
                       </td>
@@ -374,7 +445,9 @@ function Students({ role = 'Admin' }) {
                 ) : (
                   <tr>
                     <td colSpan="6" className="no-students">
-                      {error ? 'Unable to load students.' : 'No students found.'}
+                      {error
+                        ? 'Unable to load students.'
+                        : 'No students found.'}
                     </td>
                   </tr>
                 )}
@@ -383,7 +456,7 @@ function Students({ role = 'Admin' }) {
             </table>
           </div>
 
-          {/* Pagination */}
+          {/* PAGINATION */}
           {!loading && totalPages > 0 && (
             <Pagination
               currentPage={currentPage}
@@ -394,7 +467,7 @@ function Students({ role = 'Admin' }) {
 
         </div>
 
-        {/* Add / Edit / View Modal */}
+        {/* ADD / EDIT / VIEW MODAL */}
         {showModal && (
           <div
             className="student-modal-overlay"
@@ -415,12 +488,13 @@ function Students({ role = 'Admin' }) {
                         ? 'Edit Student'
                         : 'Student Details'}
                   </h2>
+
                   <p>Student information</p>
                 </div>
 
                 <button
                   className="modal-close"
-                  onClick={() => setShowModal(false)}
+                  onClick={() => !saving && setShowModal(false)}
                   disabled={saving}
                 >
                   ×
@@ -430,9 +504,17 @@ function Students({ role = 'Admin' }) {
               {modalMode === 'view' ? (
                 <div className="student-details">
 
-                  <p><strong>Name:</strong> {selectedStudent.name}</p>
-                  <p><strong>Student ID:</strong> {selectedStudent.id}</p>
-                  <p><strong>Email:</strong> {selectedStudent.email}</p>
+                  <p>
+                    <strong>Name:</strong> {selectedStudent.name}
+                  </p>
+
+                  <p>
+                    <strong>Student ID:</strong> {selectedStudent.id}
+                  </p>
+
+                  <p>
+                    <strong>Email:</strong> {selectedStudent.email}
+                  </p>
 
                   <p>
                     <strong>Phone:</strong>{' '}
@@ -453,7 +535,9 @@ function Students({ role = 'Admin' }) {
                     {selectedStudent.rollNumber || 'Not available'}
                   </p>
 
-                  <p><strong>Status:</strong> {selectedStudent.status}</p>
+                  <p>
+                    <strong>Status:</strong> {selectedStudent.status}
+                  </p>
 
                   <button
                     className="modal-submit"

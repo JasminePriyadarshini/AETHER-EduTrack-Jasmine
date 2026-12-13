@@ -34,12 +34,9 @@ function Teachers() {
 
   const teachersPerPage = 5
 
-  // FETCH TEACHERS FROM DATABASE
+  // FETCH TEACHERS
   const fetchTeachers = async () => {
     try {
-      setLoading(true)
-      setError('')
-
       const token = localStorage.getItem('edutrackToken')
 
       const response = await fetch(API_URL, {
@@ -54,7 +51,7 @@ function Teachers() {
         throw new Error(data.message || 'Unable to fetch teachers')
       }
 
-      const formattedTeachers = data.teachers.map(teacher => ({
+      const formattedTeachers = (data.teachers || []).map(teacher => ({
         ...teacher,
         id: String(teacher.id),
         displayId: teacher.teacherId,
@@ -66,15 +63,63 @@ function Teachers() {
       }))
 
       setTeachers(formattedTeachers)
+      setError('')
     } catch (err) {
       setError(err.message || 'Unable to connect to server')
-    } finally {
-      setLoading(false)
     }
   }
 
+  // INITIAL LOAD
   useEffect(() => {
-    fetchTeachers()
+    let ignore = false
+
+    const loadTeachers = async () => {
+      try {
+        const token = localStorage.getItem('edutrackToken')
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        const data = await response.json()
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Unable to fetch teachers')
+        }
+
+        const formattedTeachers = (data.teachers || []).map(teacher => ({
+          ...teacher,
+          id: String(teacher.id),
+          displayId: teacher.teacherId,
+          experience: String(teacher.experience ?? 0),
+          classes: String(teacher.classes ?? 0),
+          joiningDate: teacher.joiningDate
+            ? String(teacher.joiningDate).slice(0, 10)
+            : '',
+        }))
+
+        if (!ignore) {
+          setTeachers(formattedTeachers)
+          setError('')
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || 'Unable to connect to server')
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadTeachers()
+
+    return () => {
+      ignore = true
+    }
   }, [])
 
   // SEARCH AND FILTER
@@ -98,19 +143,15 @@ function Teachers() {
     filteredTeachers.length / teachersPerPage
   )
 
-  const currentTeachers = filteredTeachers.slice(
-    (currentPage - 1) * teachersPerPage,
-    currentPage * teachersPerPage
+  const safeCurrentPage = Math.min(
+    currentPage,
+    Math.max(totalPages, 1)
   )
 
-  useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages) {
-      setCurrentPage(totalPages)
-    }
-    if (totalPages === 0 && currentPage !== 1) {
-      setCurrentPage(1)
-    }
-  }, [totalPages, currentPage])
+  const currentTeachers = filteredTeachers.slice(
+    (safeCurrentPage - 1) * teachersPerPage,
+    safeCurrentPage * teachersPerPage
+  )
 
   // STATISTICS
   const activeCount = teachers.filter(
@@ -218,6 +259,7 @@ function Teachers() {
       }
 
       await fetchTeachers()
+
       setModal('')
       setForm({ ...emptyForm })
 
@@ -479,7 +521,7 @@ function Teachers() {
           {/* PAGINATION */}
           {!loading && totalPages > 0 && (
             <Pagination
-              currentPage={currentPage}
+              currentPage={safeCurrentPage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />

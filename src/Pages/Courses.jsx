@@ -22,6 +22,7 @@ function Courses() {
   const [modal, setModal] = useState('')
   const [form, setForm] = useState(emptyForm)
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
 
   const coursesPerPage = 5
 
@@ -42,28 +43,79 @@ function Courses() {
         throw new Error(data.message || 'Unable to fetch courses')
       }
 
-      setCourses(data.courses)
+      setCourses(
+        (data.courses || []).map(course => ({
+          ...course,
+          semester: Number(course.semester),
+          credits: Number(course.credits) || 0,
+        }))
+      )
     } catch (error) {
       console.error('Fetch Courses Error:', error)
       alert(error.message)
-    } finally {
-      setLoading(false)
     }
   }
 
+  // INITIAL FETCH
   useEffect(() => {
-    fetchCourses()
+    let ignore = false
+
+    const loadCourses = async () => {
+      try {
+        const token = localStorage.getItem('edutrackToken')
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        const data = await response.json()
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Unable to fetch courses')
+        }
+
+        if (!ignore) {
+          setCourses(
+            (data.courses || []).map(course => ({
+              ...course,
+              semester: Number(course.semester),
+              credits: Number(course.credits) || 0,
+            }))
+          )
+        }
+      } catch (error) {
+        if (!ignore) {
+          console.error('Fetch Courses Error:', error)
+          alert(error.message)
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadCourses()
+
+    return () => {
+      ignore = true
+    }
   }, [])
 
   // FILTER COURSES
   const semesterCourses = courses.filter(course =>
-    course.semester === semester &&
-    `${course.name} ${course.code} ${course.teacher}`
+    Number(course.semester) === semester &&
+    `${course.name || ''} ${course.code || ''} ${course.teacher || ''}`
       .toLowerCase()
       .includes(search.toLowerCase())
   )
 
-  const totalPages = Math.ceil(semesterCourses.length / coursesPerPage)
+  // PAGINATION
+  const totalPages = Math.ceil(
+    semesterCourses.length / coursesPerPage
+  )
 
   const currentCourses = semesterCourses.slice(
     (currentPage - 1) * coursesPerPage,
@@ -80,14 +132,13 @@ function Courses() {
   // EDIT SUBJECT
   const openEdit = course => {
     setSelectedSubject(course)
-
-    setSemester(course.semester)
+    setSemester(Number(course.semester))
 
     setForm({
-      name: course.name,
-      code: course.code,
-      teacher: course.teacher,
-      credits: course.credits,
+      name: course.name || '',
+      code: course.code || '',
+      teacher: course.teacher || '',
+      credits: course.credits || 3,
     })
 
     setModal('edit')
@@ -98,12 +149,14 @@ function Courses() {
     e.preventDefault()
 
     try {
+      setSaving(true)
+
       const token = localStorage.getItem('edutrackToken')
 
       const courseData = {
-        name: form.name,
-        code: form.code,
-        teacher: form.teacher,
+        name: form.name.trim(),
+        code: form.code.trim(),
+        teacher: form.teacher.trim(),
         credits: Number(form.credits),
         semester: Number(semester),
       }
@@ -133,12 +186,15 @@ function Courses() {
 
       setModal('')
       setSelectedSubject(null)
+      setForm({ ...emptyForm })
       setCurrentPage(1)
 
       await fetchCourses()
     } catch (error) {
       console.error('Save Course Error:', error)
       alert(error.message)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -178,19 +234,29 @@ function Courses() {
     <DashboardLayout role="Admin">
       <div className="courses-page">
 
+        {/* HEADER */}
         <div className="courses-header">
           <div>
-            <span className="courses-eyebrow">ACADEMIC MANAGEMENT</span>
+            <span className="courses-eyebrow">
+              ACADEMIC MANAGEMENT
+            </span>
             <h1>Courses & Curriculum</h1>
-            <p>Explore and manage semester-wise academic subjects.</p>
+            <p>
+              Explore and manage semester-wise academic subjects.
+            </p>
           </div>
 
-          <button className="course-add-btn" onClick={openAdd}>
+          <button
+            className="course-add-btn"
+            onClick={openAdd}
+          >
             + Add Subject
           </button>
         </div>
 
+        {/* OVERVIEW STATS */}
         <div className="course-overview-stats">
+
           <div className="course-overview-card">
             <span>▤</span>
             <p>Total Subjects</p>
@@ -206,7 +272,11 @@ function Courses() {
           <div className="course-overview-card">
             <span>♙</span>
             <p>Faculty Assigned</p>
-            <h2>{new Set(courses.map(c => c.teacher)).size}</h2>
+            <h2>
+              {new Set(
+                courses.map(c => c.teacher).filter(Boolean)
+              ).size}
+            </h2>
           </div>
 
           <div className="course-overview-card">
@@ -214,22 +284,31 @@ function Courses() {
             <p>Active Subjects</p>
             <h2>{courses.length}</h2>
           </div>
+
         </div>
 
+        {/* SEMESTERS */}
         <div className="semester-section">
+
           <div className="semester-heading">
             <div>
               <h2>Explore Semesters</h2>
               <p>Select a semester to view its subjects.</p>
             </div>
-            <span className="semester-count">6 Semesters</span>
+
+            <span className="semester-count">
+              6 Semesters
+            </span>
           </div>
 
           <div className="semester-selector">
+
             {[1, 2, 3, 4, 5, 6].map(number => (
               <button
                 key={number}
-                className={semester === number ? 'semester-active' : ''}
+                className={
+                  semester === number ? 'semester-active' : ''
+                }
                 onClick={() => {
                   setSemester(number)
                   setSearch('')
@@ -240,18 +319,29 @@ function Courses() {
                 <span>0{number}</span>
                 <strong>Semester {number}</strong>
                 <small>
-                  {courses.filter(c => c.semester === number).length} Subjects
+                  {
+                    courses.filter(
+                      c => Number(c.semester) === number
+                    ).length
+                  } Subjects
                 </small>
               </button>
             ))}
+
           </div>
         </div>
 
+        {/* SUBJECT LIST */}
         <div className="semester-subjects">
+
           <div className="subjects-heading">
             <div>
-              <span className="courses-eyebrow">BCA CURRICULUM</span>
+              <span className="courses-eyebrow">
+                BCA CURRICULUM
+              </span>
+
               <h2>Semester {semester} Subjects</h2>
+
               <p>
                 {semesterCourses.length} subjects available in this semester
               </p>
@@ -269,6 +359,7 @@ function Courses() {
           </div>
 
           <div className="subject-list">
+
             {loading ? (
               <div className="course-empty">
                 Loading courses...
@@ -276,7 +367,11 @@ function Courses() {
             ) : (
               <>
                 {currentCourses.map((course, index) => (
-                  <div className="subject-row" key={course.id}>
+                  <div
+                    className="subject-row"
+                    key={course.id}
+                  >
+
                     <div className="subject-number">
                       {String(
                         (currentPage - 1) * coursesPerPage + index + 1
@@ -285,17 +380,19 @@ function Courses() {
 
                     <div className="subject-main-info">
                       <h3>{course.name}</h3>
-                      <p>{course.code} · {course.credits} Credits</p>
+                      <p>
+                        {course.code} · {course.credits} Credits
+                      </p>
                     </div>
 
                     <div className="subject-teacher">
                       <small>Assigned Faculty</small>
-                      <strong>{course.teacher}</strong>
+                      <strong>{course.teacher || 'Not assigned'}</strong>
                     </div>
 
                     <div className="subject-students">
                       <small>Students</small>
-                      <strong>{course.students}</strong>
+                      <strong>{course.students ?? 0}</strong>
                     </div>
 
                     <button
@@ -304,6 +401,7 @@ function Courses() {
                     >
                       View <span>→</span>
                     </button>
+
                   </div>
                 ))}
 
@@ -314,15 +412,20 @@ function Courses() {
                 )}
               </>
             )}
+
           </div>
 
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-          />
+          {!loading && totalPages > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          )}
+
         </div>
 
+        {/* VIEW SUBJECT MODAL */}
         {selectedSubject && (
           <div
             className="course-modal-overlay"
@@ -332,6 +435,7 @@ function Courses() {
               className="course-detail-modal"
               onClick={e => e.stopPropagation()}
             >
+
               <button
                 className="course-modal-close"
                 onClick={() => setSelectedSubject(null)}
@@ -339,63 +443,83 @@ function Courses() {
                 ×
               </button>
 
-              <span className="courses-eyebrow">SUBJECT DETAILS</span>
+              <span className="courses-eyebrow">
+                SUBJECT DETAILS
+              </span>
+
               <h2>{selectedSubject.name}</h2>
               <p>{selectedSubject.code}</p>
 
               <div className="course-detail-grid">
+
                 <div>
                   <small>Semester</small>
                   <strong>{selectedSubject.semester}</strong>
                 </div>
+
                 <div>
                   <small>Credits</small>
                   <strong>{selectedSubject.credits}</strong>
                 </div>
+
                 <div>
                   <small>Faculty</small>
-                  <strong>{selectedSubject.teacher}</strong>
+                  <strong>
+                    {selectedSubject.teacher || 'Not assigned'}
+                  </strong>
                 </div>
+
                 <div>
                   <small>Enrolled Students</small>
-                  <strong>{selectedSubject.students}</strong>
+                  <strong>{selectedSubject.students ?? 0}</strong>
                 </div>
+
               </div>
 
               <div className="course-modal-actions">
-                <button onClick={() => openEdit(selectedSubject)}>
+
+                <button
+                  onClick={() => openEdit(selectedSubject)}
+                >
                   Edit Subject
                 </button>
+
                 <button
                   className="course-delete-btn"
                   onClick={() => deleteSubject(selectedSubject.id)}
                 >
                   Delete Subject
                 </button>
+
               </div>
             </div>
           </div>
         )}
 
+        {/* ADD / EDIT MODAL */}
         {(modal === 'add' || modal === 'edit') && (
           <div
             className="course-modal-overlay"
-            onClick={() => setModal('')}
+            onClick={() => !saving && setModal('')}
           >
             <form
               className="course-detail-modal course-form-modal"
               onSubmit={handleSubmit}
               onClick={e => e.stopPropagation()}
             >
+
               <button
                 type="button"
                 className="course-modal-close"
-                onClick={() => setModal('')}
+                onClick={() => !saving && setModal('')}
               >
                 ×
               </button>
 
-              <h2>{modal === 'add' ? 'Add New Subject' : 'Edit Subject'}</h2>
+              <h2>
+                {modal === 'add' ? 'Add New Subject' : 'Edit Subject'}
+              </h2>
+
               <p>Semester {semester}</p>
 
               <label>
@@ -403,7 +527,9 @@ function Courses() {
                 <input
                   required
                   value={form.name}
-                  onChange={e => setForm({ ...form, name: e.target.value })}
+                  onChange={e =>
+                    setForm({ ...form, name: e.target.value })
+                  }
                 />
               </label>
 
@@ -412,7 +538,9 @@ function Courses() {
                 <input
                   required
                   value={form.code}
-                  onChange={e => setForm({ ...form, code: e.target.value })}
+                  onChange={e =>
+                    setForm({ ...form, code: e.target.value })
+                  }
                 />
               </label>
 
@@ -421,7 +549,9 @@ function Courses() {
                 <input
                   required
                   value={form.teacher}
-                  onChange={e => setForm({ ...form, teacher: e.target.value })}
+                  onChange={e =>
+                    setForm({ ...form, teacher: e.target.value })
+                  }
                 />
               </label>
 
@@ -432,13 +562,24 @@ function Courses() {
                   min="1"
                   required
                   value={form.credits}
-                  onChange={e => setForm({ ...form, credits: e.target.value })}
+                  onChange={e =>
+                    setForm({ ...form, credits: e.target.value })
+                  }
                 />
               </label>
 
-              <button type="submit" className="course-save-btn">
-                {modal === 'add' ? 'Add Subject' : 'Save Changes'}
+              <button
+                type="submit"
+                className="course-save-btn"
+                disabled={saving}
+              >
+                {saving
+                  ? 'Saving...'
+                  : modal === 'add'
+                    ? 'Add Subject'
+                    : 'Save Changes'}
               </button>
+
             </form>
           </div>
         )}
