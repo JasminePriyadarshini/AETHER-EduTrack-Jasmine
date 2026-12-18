@@ -1,10 +1,10 @@
 
 const pool = require('../config/db')
 
-// GET ALL COURSES
+// GET COURSES
 const getCourses = async (req, res) => {
   try {
-    const result = await pool.query(`
+    let query = `
       SELECT
         c.course_id,
         c.course_name,
@@ -15,9 +15,28 @@ const getCourses = async (req, res) => {
         COUNT(DISTINCT e.enrolment_id)::int AS students
       FROM courses c
       LEFT JOIN enrolments e ON e.course_id = c.course_id
+    `
+
+    const values = []
+
+    // Teacher sees only assigned courses
+    if (req.user.role === 'Teacher') {
+      query += `
+        WHERE c.teacher_id = (
+          SELECT teacher_id
+          FROM teachers
+          WHERE user_id = $1
+        )
+      `
+      values.push(req.user.user_id)
+    }
+
+    query += `
       GROUP BY c.course_id
       ORDER BY c.semester, c.course_id
-    `)
+    `
+
+    const result = await pool.query(query, values)
 
     const courses = result.rows.map(course => {
       const details = (course.description || '').split(' - ')
@@ -28,19 +47,22 @@ const getCourses = async (req, res) => {
         name: course.course_name,
         code: details[0] || '',
         teacher: details.slice(1).join(' - ') || 'Unassigned',
+        teacherId: course.teacher_id,
         credits: course.credits,
         students: course.students
       }
     })
 
-    res.json({
+    return res.status(200).json({
       success: true,
       count: courses.length,
       courses
     })
+
   } catch (error) {
     console.error('Get Courses Error:', error.message)
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: 'Unable to fetch courses'
     })
@@ -68,7 +90,6 @@ const addCourse = async (req, res) => {
       })
     }
 
-    // Current database has one Teacher profile: teacher_id = 1
     const teacherResult = await pool.query(
       'SELECT teacher_id FROM teachers WHERE teacher_id = $1',
       [1]
@@ -95,14 +116,16 @@ const addCourse = async (req, res) => {
       ]
     )
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: 'Course added successfully',
       id: result.rows[0].course_id
     })
+
   } catch (error) {
     console.error('Add Course Error:', error.message)
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: 'Unable to add course'
     })
@@ -156,13 +179,15 @@ const updateCourse = async (req, res) => {
       })
     }
 
-    res.json({
+    return res.json({
       success: true,
       message: 'Course updated successfully'
     })
+
   } catch (error) {
     console.error('Update Course Error:', error.message)
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: 'Unable to update course'
     })
@@ -193,13 +218,15 @@ const deleteCourse = async (req, res) => {
       })
     }
 
-    res.json({
+    return res.json({
       success: true,
       message: 'Course deleted successfully'
     })
+
   } catch (error) {
     console.error('Delete Course Error:', error.message)
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: 'Unable to delete course. Check whether students are enrolled.'
     })
